@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Up - ProductViewer</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body class="auth-page">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+    <form id="signupForm">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" name="name" class="form-control" placeholder="John Doe" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="••••••••" required minlength="4" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">I want to</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+          <label style="cursor:pointer; border:2px solid var(--border); border-radius:8px; padding:1rem; text-align:center; transition:var(--transition);" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+            <input type="radio" name="role" value="consumer" checked style="margin-bottom:0.5rem;" />
+            <div style="font-weight:700;">Buy Products</div>
+            <div style="font-size:0.85rem; color:var(--text-light);">I'm a Consumer</div>
+          </label>
+          <label style="cursor:pointer; border:2px solid var(--border); border-radius:8px; padding:1rem; text-align:center; transition:var(--transition);" onmouseover="this.style.borderColor='var(--primary)'" onmouseout="this.style.borderColor='var(--border)'">
+            <input type="radio" name="role" value="seller" style="margin-bottom:0.5rem;" />
+            <div style="font-weight:700;">Sell Products</div>
+            <div style="font-size:0.85rem; color:var(--text-light);">I'm a Seller</div>
+          </label>
+        </div>
+      <button type="submit" class="btn btn-primary btn-block">Sign Up</button>
+    </form>
+    <div class="auth-footer">
+      Already have an account? <a href="/login">Log In</a>
+    </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+
+        if (res.ok) {
+          showToast('Account created! Redirecting...', 'success');
+          setTimeout(() => window.location.href = '/dashboard', 800);
+        } else {
+          showToast(result.error || 'Signup failed', 'error');
+        }
+      } catch (err) {
+        showToast('Network error. Please try again.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>

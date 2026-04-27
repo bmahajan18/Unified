@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProductViewer - Buy & Sell</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="hero">
+    <div class="hero-content">
+      <h1>ProductViewer Pro</h1>
+      <p>Your marketplace to buy amazing products or start selling today.</p>
+      <div class="hero-cta">
+        <a href="/catalog" class="btn btn-primary btn-lg">Browse Catalog</a>
+        <a href="/signup" class="btn btn-outline btn-lg">Start Selling</a>
+      </div>
+  </div>
+
+  <div class="container" style="padding: 3rem 1rem;">
+    <div class="section-header">
+      <h2>How It Works</h2>
+      <p>Choose your path</p>
+    </div>
+
+    <div class="grid grid-2" style="max-width: 900px; margin: 0 auto;">
+      <div class="card" style="text-align: center; padding: 2.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🛍️</div>
+        <h3>I'm a Consumer</h3>
+        <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+          Browse thousands of products across multiple categories. Add to cart and checkout seamlessly.
+        </p>
+        <a href="/catalog" class="btn btn-primary">Browse Products</a>
+      </div>
+
+      <div class="card" style="text-align: center; padding: 2.5rem;">
+        <div style="font-size: 3rem; margin-bottom: 1rem;">🏪</div>
+        <h3>I'm a Seller</h3>
+        <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+          Upload your products, manage inventory, and reach customers worldwide. Start your business today.
+        </p>
+        <a href="/signup" class="btn btn-primary">Become a Seller</a>
+      </div>
+
+    <div class="section-header" style="margin-top: 3rem;">
+      <h2>Popular Categories</h2>
+      <p>Explore by category</p>
+    </div>
+
+    <div class="grid grid-3" id="categoryGrid">
+      <!-- Categories loaded dynamically -->
+    </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/categories');
+        const categories = await res.json();
+        const grid = document.getElementById('categoryGrid');
+
+        const icons = ['💻', '👕', '🏠', '⚽', '📚', '🎮'];
+        grid.innerHTML = categories.map((cat, i) => `
+          <a href="/catalog?category=${cat.id}" class="card" style="text-align: center; text-decoration: none; color: inherit;">
+            <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">${icons[i] || '📦'}</div>
+            <h4>${cat.name}</h4>
+            <p style="font-size: 0.9rem; color: var(--text-light);">${cat.description || ''}</p>
+          </a>
+        `).join('');
+      } catch (e) {
+        console.error('Failed to load categories');
+      }
+    }
+    loadCategories();
+  </script>
+</body>
+</html>

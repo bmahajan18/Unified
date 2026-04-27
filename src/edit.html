@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Product - ProductViewer</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="container" style="max-width: 600px; margin-top: 2rem;">
+    <h1 style="margin-bottom: 1.5rem;">Edit Product</h1>
+    <div class="card" style="padding: 2rem;">
+      <form id="editForm">
+        <input type="hidden" name="id" id="productId" />
+        <div class="form-group">
+          <label class="form-label">Product Name</label>
+          <input type="text" name="name" id="nameInput" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price ($)</label>
+          <input type="number" name="price" id="priceInput" class="form-control" step="0.01" min="0" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Category</label>
+          <select name="category_id" id="categorySelect" class="form-control">
+            <option value="">Uncategorized</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Current Image</label>
+          <div style="margin-bottom:1rem;">
+            <img id="currentImage" src="" alt="Current" style="max-width:200px; border-radius:8px;" />
+          </div>
+          <label class="form-label">Change Image (optional)</label>
+          <input type="file" id="imageInput" class="form-control" accept="image/*" />
+          <div id="imagePreview" style="margin-top:1rem; display:none;">
+            <img src="" alt="Preview" style="max-width:200px; border-radius:8px;" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Save Changes</button>
+      </form>
+    </div>
+    <div style="text-align:center; margin-top:1.5rem;">
+      <a href="/dashboard">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+  <script>
+    const productId = window.location.pathname.split('/').pop();
+
+    (async function init() {
+      await checkAuth();
+      if (!currentUser) {
+        window.location.href = '/login';
+        return;
+      }
+      await loadCategories();
+      await loadProduct();
+    })();
+
+    async function loadCategories() {
+      try {
+        const res = await fetch('/api/categories');
+        const cats = await res.json();
+        const select = document.getElementById('categorySelect');
+        cats.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.name;
+          select.appendChild(opt);
+        });
+      } catch (e) {
+        showToast('Failed to load categories', 'error');
+      }
+    }
+
+    async function loadProduct() {
+      try {
+        const res = await fetch(`/api/products/${productId}`);
+        if (!res.ok) {
+          showToast('Product not found', 'error');
+          setTimeout(() => window.location.href = '/dashboard', 1000);
+          return;
+        }
+        const p = await res.json();
+        document.getElementById('productId').value = p.id;
+        document.getElementById('nameInput').value = p.name;
+        document.getElementById('priceInput').value = p.price;
+        document.getElementById('categorySelect').value = p.category_id || '';
+        document.getElementById('currentImage').src = `/uploads/${p.image}`;
+      } catch (e) {
+        showToast('Failed to load product', 'error');
+      }
+    }
+
+    const imageInput = document.getElementById('imageInput');
+    const previewDiv = document.getElementById('imagePreview');
+    const previewImg = previewDiv.querySelector('img');
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (file) {
+        previewImg.src = URL.createObjectURL(file);
+        previewDiv.style.display = 'block';
+      }
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = imageInput.files[0];
+      let imageFilename = null;
+
+      try {
+        if (file) {
+          const imgForm = new FormData();
+          imgForm.append('image', file);
+          const imgRes = await fetch('/api/upload', { method: 'POST', body: imgForm });
+          const imgData = await imgRes.json();
+          if (!imgRes.ok) throw new Error(imgData.error || 'Image upload failed');
+          imageFilename = imgData.filename;
+        }
+
+        const updates = {
+          name: document.getElementById('nameInput').value,
+          price: document.getElementById('priceInput').value,
+          category_id: document.getElementById('categorySelect').value || null
+        };
+        if (imageFilename) updates.image = imageFilename;
+
+        const res = await fetch(`/api/products/${productId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updates)
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+          showToast('Product updated!', 'success');
+          setTimeout(() => window.location.href = '/dashboard', 1000);
+        } else {
+          showToast(data.error || 'Update failed', 'error');
+        }
+      } catch (err) {
+        showToast(err.message || 'Network error', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
+
